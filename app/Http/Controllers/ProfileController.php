@@ -6,39 +6,66 @@ use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
-     * Display the user's profile form.
+     * Menampilkan profil pengguna dan anggota.
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
+        $user = $request->user();
+
+        // Mengambil data anggota yang terhubung
+        $member = $user->member;
+
+        return view('admin.profile', [
+            'user' => $user,
+            'member' => $member,
         ]);
     }
 
     /**
-     * Update the user's profile information.
+     * Memperbarui informasi profil.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $data = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+        DB::transaction(function () use ($request, $data) {
+            $user = $request->user();
 
-        $request->user()->save();
+            // Memperbarui tabel users
+            $user->name = $data['name'];
+            $user->email = $data['email'];
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+
+            $user->save();
+
+            // Memperbarui tabel members
+            $user->member()->updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'phone' => $data['phone'] ?? null,
+                    'address' => $data['address'] ?? null,
+                ]
+            );
+        });
+
+        return Redirect::route('profile.edit')
+            ->with('success', 'Profil berhasil diperbarui.');
     }
 
     /**
-     * Delete the user's account.
+     * Menghapus akun pengguna.
      */
     public function destroy(Request $request): RedirectResponse
     {

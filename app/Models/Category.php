@@ -15,4 +15,8 @@ class Category extends Model
     {
         return $this->hasMany(Job::class);
     }
+    public function books()
+{
+    return $this->hasMany(Book::class);
+}
 }

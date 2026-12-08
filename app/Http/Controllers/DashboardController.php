@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Job;
-use App\Models\User;
+use App\Models\Book;
 use App\Models\Category;
+use App\Models\Member;
+use App\Models\Loan;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -14,60 +14,61 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role == 'admin') {
+        // Statistik umum
+        $totalBooks = Book::count();
+        $totalCategories = Category::count();
 
-            $totalJobs = Job::count();
+        // Nilai awal statistik
+        $totalMembers = 0;
+        $totalLoans = 0;
+        $pendingLoans = 0;
 
-            $activeJobs = Job::where('status', 1)->count();
+        $latestLoans = collect();
 
-            $pendingJobs = Job::where('status', 0)->count();
+        if ($user->role === 'admin') {
 
-            $premiumJobs = Job::where('is_premium', 1)->count();
+            // Statistik khusus admin
+            $totalMembers = Member::count();
+            $totalLoans = Loan::count();
 
-            $totalUsers = User::count();
+            $pendingLoans = Loan::where('status', 'pending')->count();
 
-            $totalEmployers = User::where('role', 'employer')->count();
-
-            $totalCategories = Category::count();
-
-            $latestJobs = Job::latest()
-                ->take(5)
-                ->get();
-        } else {
-
-            $totalJobs = Job::where('user_id', $user->id)->count();
-
-            $activeJobs = Job::where('user_id', $user->id)
-                ->where('status', 1)
-                ->count();
-
-            $pendingJobs = Job::where('user_id', $user->id)
-                ->where('status', 0)
-                ->count();
-
-            $premiumJobs = Job::where('user_id', $user->id)
-                ->where('is_premium', 1)
-                ->count();
-
-            $totalUsers = 0;
-            $totalEmployers = 0;
-            $totalCategories = 0;
-
-            $latestJobs = Job::where('user_id', $user->id)
+            // Lima peminjaman terbaru
+            $latestLoans = Loan::with('member')
                 ->latest()
                 ->take(5)
                 ->get();
+
+        } else {
+
+            // Cari data anggota berdasarkan akun login
+            $member = Member::where('user_id', $user->id)->first();
+
+            if ($member) {
+
+                // Statistik peminjaman anggota
+                $totalLoans = Loan::where('member_id', $member->id)->count();
+
+                $pendingLoans = Loan::where('member_id', $member->id)
+                    ->where('status', 'pending')
+                    ->count();
+
+                // Riwayat peminjaman anggota
+                $latestLoans = Loan::with('member')
+                    ->where('member_id', $member->id)
+                    ->latest()
+                    ->take(5)
+                    ->get();
+            }
         }
 
         return view('admin.dashboard', compact(
-            'totalJobs',
-            'activeJobs',
-            'pendingJobs',
-            'premiumJobs',
-            'totalUsers',
-            'totalEmployers',
+            'totalBooks',
             'totalCategories',
-            'latestJobs'
+            'totalMembers',
+            'totalLoans',
+            'pendingLoans',
+            'latestLoans'
         ));
     }
 }

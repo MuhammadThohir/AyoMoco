@@ -1,144 +1,122 @@
+
 @extends('layout.admin')
 
 @section('content')
 
-<div class="content-body">
-    <div class="container-fluid">
+    <!-- Header Halaman -->
+    <div class="row page-titles mx-0">
+        <div class="col-sm-6 p-md-0">
+            <h3>Kategori Buku</h3>
+            <p class="mb-0 text-muted">
+                Kelola kategori koleksi buku perpustakaan.
+            </p>
+        </div>
 
-        <div class="row">
-            <div class="col-12">
+        <div class="col-sm-6 p-md-0 justify-content-sm-end mt-2 mt-sm-0 d-flex">
+            <a href="{{ route('categories.create') }}" class="btn btn-primary">
+                <i class="fa fa-plus mr-2"></i>
+                Tambah Kategori
+            </a>
+        </div>
+    </div>
 
-                <div class="card">
+    <!-- Notifikasi -->
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="close" data-dismiss="alert">
+                <span>&times;</span>
+            </button>
+        </div>
+    @endif
 
-                    <div class="card-body">
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="close" data-dismiss="alert">
+                <span>&times;</span>
+            </button>
+        </div>
+    @endif
 
-                        <div class="card-header d-flex justify-content-between align-items-center px-0">
+    <!-- Tabel Kategori -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
 
-                            <h4 class="card-title mb-0">
-                                Kategori
-                            </h4>
+                <div class="card-header">
+                    <h4 class="card-title">
+                        <i class="fa fa-tags mr-2 text-primary"></i>
+                        Daftar Kategori Buku
+                    </h4>
+                </div>
 
-                            <a href="{{ route('categories.create') }}"
-                               class="btn btn-primary">
-                                <i class="fa fa-plus"></i>
-                                Tambah Kategori
-                            </a>
+                <div class="card-body">
 
-                        </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped verticle-middle">
 
-                        <hr>
+                            <thead class="thead-light">
+                                <tr>
+                                    <th width="80">No</th>
+                                    <th>Nama Kategori</th>
+                                    <th width="180">Jumlah Buku</th>
+                                    <th width="150">Aksi</th>
+                                </tr>
+                            </thead>
 
-                        @if(session('success'))
-                            <div class="alert alert-success">
-                                {{ session('success') }}
-                            </div>
-                        @endif
-
-                        @if(session('error'))
-                            <div class="alert alert-danger">
-                                {{ session('error') }}
-                            </div>
-                        @endif
-
-                        <div class="row mb-3">
-
-                            <div class="col-md-4 ml-auto">
-
-                                <div class="input-group">
-
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text">
-                                            <i class="fa fa-search"></i>
-                                        </span>
-                                    </div>
-
-                                    <input type="text"
-                                           class="form-control"
-                                           placeholder="Cari kategori...">
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="table-responsive">
-
-                            <table class="table table-striped">
-
-                                <thead>
-                                    <tr>
-                                        <th width="80">No</th>
-                                        <th>Nama Kategori</th>
-                                        <th width="180">Jumlah Lowongan</th>
-                                        <th width="150">Aksi</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-
+                            <tbody>
                                 @forelse($categories as $category)
-
                                     <tr>
-
                                         <td>{{ $loop->iteration }}</td>
 
-                                        <td>{{ $category->name }}</td>
+                                        <td>
+                                            <strong>{{ $category->name }}</strong>
+                                        </td>
 
                                         <td>0</td>
 
                                         <td>
+                                            <div class="d-flex align-items-center">
+                                                <a href="{{ route('categories.edit', $category->id) }}"
+                                                   class="btn btn-warning btn-sm mr-1"
+                                                   title="Edit Kategori">
+                                                    <i class="fa fa-pencil"></i>
+                                                </a>
 
-                                            <a href="{{ route('categories.edit', $category->id) }}"
-                                               class="btn btn-sm btn-light">
-                                                <i class="fa fa-pencil"></i>
-                                            </a>
+                                                <form action="{{ route('categories.destroy', $category->id) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                            <form action="{{ route('categories.destroy', $category->id) }}"
-                                                method="POST"
-                                                style="display:inline-block;">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                        class="btn btn-sm btn-outline-danger"
-                                                        onclick="return confirm('Yakin ingin menghapus kategori ini?')">
-
-                                                    <i class="fa fa-trash"></i>
-
-                                                </button>
-
-                                            </form>
-
+                                                    <button type="submit"
+                                                            class="btn btn-danger btn-sm"
+                                                            title="Hapus Kategori">
+                                                        <i class="fa fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </td>
-
                                     </tr>
-
                                 @empty
-
                                     <tr>
-                                        <td colspan="4" class="text-center">
-                                            Belum ada data kategori
+                                        <td colspan="4" class="text-center py-4">
+                                            <i class="fa fa-tags fa-2x text-muted mb-2"></i>
+                                            <p class="mb-0">
+                                                Belum ada data kategori.
+                                            </p>
                                         </td>
                                     </tr>
-
                                 @endforelse
+                            </tbody>
 
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
+                        </table>
                     </div>
 
                 </div>
-
             </div>
         </div>
-
     </div>
-</div>
 
 @endsection

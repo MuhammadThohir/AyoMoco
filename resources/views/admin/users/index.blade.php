@@ -1,90 +1,85 @@
+
 @extends('layout.admin')
 
 @section('content')
 
-<div class="content-body">
-    <div class="container-fluid">
+    <!-- Header Halaman -->
+    <div class="row page-titles mx-0">
+        <div class="col-sm-6 p-md-0">
+            <h3>Manajemen User</h3>
+            <p class="mb-0 text-muted">
+                Kelola akun pengguna dan hak akses sistem perpustakaan.
+            </p>
+        </div>
 
-        <div class="row">
-            <div class="col-12">
+        <div class="col-sm-6 p-md-0 d-flex justify-content-sm-end mt-2 mt-sm-0">
+            <a href="{{ route('users.create') }}" class="btn btn-primary">
+                <i class="fa fa-plus mr-2"></i>
+                Tambah User
+            </a>
+        </div>
+    </div>
 
-                <div class="card">
+    <!-- Notifikasi -->
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show">
+            {{ session('success') }}
+            <button type="button" class="close" data-dismiss="alert">
+                <span>&times;</span>
+            </button>
+        </div>
+    @endif
 
-                    <div class="card-body">
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ session('error') }}
+            <button type="button" class="close" data-dismiss="alert">
+                <span>&times;</span>
+            </button>
+        </div>
+    @endif
 
-                        <div class="card-header d-flex justify-content-between align-items-center px-0">
+    <!-- Daftar User -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
 
-                            <h4 class="card-title mb-0">
-                                User
-                            </h4>
+                <div class="card-header">
+                    <h4 class="card-title">
+                        <i class="fa fa-users mr-2 text-primary"></i>
+                        Daftar Pengguna Sistem
+                    </h4>
+                </div>
 
-                            <a href="{{ route('users.create') }}"
-                               class="btn btn-primary">
-                                <i class="fa fa-plus"></i>
-                                Tambah User
-                            </a>
+                <div class="card-body">
 
-                        </div>
+                    <!-- Tabel User -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped verticle-middle">
 
-                        <hr>
+                            <thead class="thead-light">
+                                <tr>
+                                    <th width="80">No</th>
+                                    <th>Nama</th>
+                                    <th>Email</th>
+                                    <th width="150">Role</th>
+                                    <th width="150">Aksi</th>
+                                </tr>
+                            </thead>
 
-                        @if(session('success'))
-                            <div class="alert alert-success">
-                                {{ session('success') }}
-                            </div>
-                        @endif
-
-                        @if(session('error'))
-                            <div class="alert alert-danger">
-                                {{ session('error') }}
-                            </div>
-                        @endif
-
-                        <div class="row mb-3">
-
-                            <div class="col-md-4 ml-auto">
-
-                                <div class="input-group">
-
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text">
-                                            <i class="fa fa-search"></i>
-                                        </span>
-                                    </div>
-
-                                    <input type="text"
-                                           class="form-control"
-                                           placeholder="Cari user...">
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="table-responsive">
-
-                            <table class="table table-striped">
-
-                                <thead>
-                                    <tr>
-                                        <th width="80">No</th>
-                                        <th>Nama</th>
-                                        <th>Email</th>
-                                        <th width="150">Role</th>
-                                        <th width="150">Aksi</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-
+                            <tbody>
                                 @forelse($users as $user)
-
                                     <tr>
-
                                         <td>{{ $loop->iteration }}</td>
 
-                                        <td>{{ $user->name }}</td>
+                                        <td>
+                                            <strong>{{ $user->name }}</strong>
+                                            @if($user->id === Auth::id())
+                                                <span class="badge badge-info ml-1">
+                                                    Anda
+                                                </span>
+                                            @endif
+                                        </td>
 
                                         <td>{{ $user->email }}</td>
 
@@ -101,59 +96,51 @@
                                         </td>
 
                                         <td>
+                                            <div class="d-flex align-items-center">
 
-                                            <a href="{{ route('users.edit', $user->id) }}"
-                                               class="btn btn-sm btn-light">
-                                                <i class="fa fa-pencil"></i>
-                                            </a>
+                                                <a href="{{ route('users.edit', $user->id) }}"
+                                                   class="btn btn-warning btn-sm mr-1"
+                                                   title="Edit User">
+                                                    <i class="fa fa-pencil"></i>
+                                                </a>
 
-                                            @if($user->id !== Auth::id())
+                                                @if($user->id !== Auth::id())
+                                                    <form action="{{ route('users.destroy', $user->id) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('Yakin ingin menghapus user ini?')">
+                                                        @csrf
+                                                        @method('DELETE')
 
-                                            <form action="{{ route('users.destroy', $user->id) }}"
-                                                method="POST"
-                                                style="display:inline-block;">
+                                                        <button type="submit"
+                                                                class="btn btn-danger btn-sm"
+                                                                title="Hapus User">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
 
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                        class="btn btn-sm btn-outline-danger"
-                                                        onclick="return confirm('Yakin ingin menghapus user ini?')">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-
-                                            </form>
-
-                                            @endif
-
+                                            </div>
                                         </td>
-
                                     </tr>
 
                                 @empty
-
                                     <tr>
-                                        <td colspan="5" class="text-center">
-                                            Belum ada data user
+                                        <td colspan="5" class="text-center py-4">
+                                            <i class="fa fa-users fa-2x text-muted mb-2"></i>
+                                            <p class="mb-0">
+                                                Belum ada data user.
+                                            </p>
                                         </td>
                                     </tr>
-
                                 @endforelse
+                            </tbody>
 
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
+                        </table>
                     </div>
 
                 </div>
-
             </div>
         </div>
-
     </div>
-</div>
 
 @endsection
